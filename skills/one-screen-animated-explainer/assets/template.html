@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="ja" data-store="example">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>動く図で段階を追うページ（見本）</title>
+<meta name="description" content="動く図を段階ごとに進めて読むページの見本。粒の流れ、区間の列で書く動き、箱を開く板の 3 つの技法を、それ自体を題材にして見せる。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+JP:wght@400;500;600&family=Zen+Kaku+Gothic+New:wght@700&display=swap">
+<link rel="stylesheet" href="../assets/base.css">
+<!-- head の中、defer なし（1画面版の判定を本文より前に走らせる） -->
+<script src="../assets/engine.js"></script>
+<style>
+  /* このページだけのスタイル（無ければ空でよい） */
+</style>
+</head>
+<body>
+<div class="app">
+<main class="scenes">
+
+<!-- ================= 表紙 ================= -->
+<section class="scene sc-cover on" id="s0" data-tab="表紙" aria-labelledby="h-s0">
+  <div class="a-main">
+    <p class="eyebrow" data-auto></p>
+    <h1 id="h-s0">動く図で段階を追うページ</h1>
+    <p class="standfirst">このページは、動く図を一歩ずつ進めて読むページの見本である。場面ごとに 1 つの技法を、その技法自体を題材にして見せる。題材を差し替えて、新しいページの土台にする。</p>
+    <p class="legend" data-auto></p>
+    <p class="keys fit-only" data-auto></p>
+  </div>
+  <nav class="toc a-toc" aria-labelledby="h-toc">
+    <h2 id="h-toc">構成</h2>
+    <ol>
+      <li><a href="#s1" data-go="1"><span class="n">1</span>粒を流す</a><p>段階で決める見た目と、時間で変わる見た目を分ける。</p></li>
+      <li><a href="#s2" data-go="2"><span class="n">2</span>区間の列で動かす</a><p>待つ・動く・待つを区間の長さの列で書き、止めたときの姿を選ぶ。</p></li>
+      <li><a href="#s3" data-go="3"><span class="n">3</span>箱を開く</a><p>箱の位置から図いっぱいへ広がる板で、箱の中を見せる。</p></li>
+      <li><a href="#s4" data-go="4"><span class="n">4</span>まとめ</a><p>要点と用語。</p></li>
+    </ol>
+  </nav>
+  <footer class="cover-foot a-foot">
+    <nav class="chnav" data-auto aria-label="ページの移動"></nav>
+    <p>図の速さと数は見やすいように誇張してある。</p>
+  </footer>
+</section>
+
+<!-- ================= 1 粒を流す ================= -->
+<section class="scene sc-anim" id="s1" data-tab="粒の流れ" aria-labelledby="h-s1">
+  <header class="sh a-sh">
+    <h2 id="h-s1"><span class="n">1</span>粒を流す</h2>
+    <p class="sh-meta"><span class="chip">A.flow</span><span class="chip">onStep と frame</span></p>
+  </header>
+  <div class="col a-left">
+    <p class="prose a-lead">見た目は「段階の番号 i」と「段階に入ってからの秒 ts」の 2 つから決める。この場面では、道に沿って流れる<span class="tag e">粒</span>で、段階で決まる見た目と時間で変わる見た目の分け方を示す。</p>
+    <div class="narr-slot a-panel"></div>
+    <div class="prose a-after">
+      <p class="note">粒の数と速さは見やすいように誇張してある。実際の値を書くときは確かな値だけを書き、誇張した所は本文か注記に「誇張」と書く。</p>
+    </div>
+  </div>
+  <figure class="anim-fig a-fig">
+    <div class="fig-scroll"><svg viewBox="0 0 960 560" role="img" aria-label="輪になった道に沿って粒が流れ、門を通った数を数える図"></svg></div>
+    <figcaption>図1　輪になった道（path）と、道に沿って流れる粒。枠「門を通った数」は、点線の門を通った粒の数。</figcaption>
+  </figure>
+</section>
+
+<!-- ================= 2 区間の列で動かす ================= -->
+<section class="scene sc-anim" id="s2" data-tab="区間の列" aria-labelledby="h-s2">
+  <header class="sh a-sh">
+    <h2 id="h-s2"><span class="n">2</span>区間の列で動かす</h2>
+    <p class="sh-meta"><span class="chip">U.seq</span><span class="chip">止めたときの姿</span></p>
+  </header>
+  <div class="col a-left">
+    <p class="prose a-lead">動きの台本は区間の長さの列で書く。<code>U.seq(t, 列, true)</code> が今の区間と区間の中の進みを返すので、待つ・動く・待つを 1 行で並べられる。<span class="tag d">札</span>が箱を順に渡る。</p>
+    <div class="narr-slot a-panel"></div>
+    <div class="prose a-after">
+      <p class="note">動きを減らす設定（prefers-reduced-motion）の人は、止めた状態で開く。止めたときの姿には、その段階の要点（着いた先、数えた値）が出るようにする。</p>
+    </div>
+  </div>
+  <figure class="anim-fig a-fig">
+    <div class="fig-scroll"><svg viewBox="0 0 960 560" role="img" aria-label="札が箱 A から B、B から C へ、待ちと移動を繰り返して渡る図"></svg></div>
+    <figcaption>図2　箱 A・B・C と、その間を渡る札。図の下の行は今の区間。</figcaption>
+  </figure>
+</section>
+
+<!-- ================= 3 箱を開く ================= -->
+<section class="scene sc-anim" id="s3" data-tab="箱を開く" aria-labelledby="h-s3">
+  <header class="sh a-sh">
+    <h2 id="h-s3"><span class="n">3</span>箱を開く</h2>
+    <p class="sh-meta"><span class="chip">Stage.zoom</span></p>
+  </header>
+  <div class="col a-left">
+    <p class="prose a-lead">箱の中身を見せたいときは、図を差し替えずに、箱の位置から図いっぱいへ板を広げる。読み手は、どの箱の中を見ているかを動きで追える。</p>
+    <div class="narr-slot a-panel"></div>
+    <div class="prose a-after">
+      <p class="note">板が開いている間は元の図を消す（<code>make</code> の第 2 引数）。消さないと、板の下の文字が透けて重なる。動きを止めている人には、開き切った姿をすぐに出す。</p>
+    </div>
+  </div>
+  <figure class="anim-fig a-fig">
+    <div class="fig-scroll"><svg viewBox="0 0 960 560" role="img" aria-label="入力・箱 B・出力の 3 つの箱と、箱 B を開いた 4 ビットのレジスタの板"></svg></div>
+    <figcaption>図3　入力から箱 B（レジスタ）を通って出力へ渡る値。段階 2 と 3 では箱 B を板で開く。</figcaption>
+  </figure>
+</section>
+
+<!-- ================= 4 まとめ ================= -->
+<section class="scene sc-wrap" id="s4" data-tab="まとめ" aria-labelledby="h-s4">
+  <header class="sh a-sh">
+    <h2 id="h-s4"><span class="n">4</span>まとめ</h2>
+  </header>
+  <div class="prose a-text">
+    <ol class="keypoints">
+      <li>見た目は段階の番号と、段階に入ってからの秒で決める。<code>onStep</code> はその段階の姿を全部決め、<code>frame</code> は dt が 0 でも描く（<a class="xref" href="#s1" data-go="1">1</a>）。</li>
+      <li>動きは区間の長さの列で書く。止めたときは、段階の要点が出る瞬間を描く（<a class="xref" href="#s2" data-go="2">2</a>）。</li>
+      <li>箱の中は、箱の位置から広がる板で見せる。開いている間は元の図を消す（<a class="xref" href="#s3" data-go="3">3</a>）。</li>
+    </ol>
+  </div>
+  <div class="tbl-wrap a-tbl">
+    <table class="gloss">
+      <tbody>
+        <tr><th>場面</th><td>1画面版で一度に見せる単位。<code>section.scene</code>。表紙・動く場面 4〜6 個・まとめ。</td></tr>
+        <tr><th>段階</th><td>場面の中で › を押すごとに進む単位。<code>steps</code> の 1 つ。1 場面に 4〜6 個。</td></tr>
+        <tr><th>onStep</th><td>段階が変わった直後に呼ばれる。段階の番号だけから、出し入れ・色・文字を全部決める。</td></tr>
+        <tr><th>frame</th><td>表示中に毎フレーム呼ばれる。<code>t</code> は場面を開いてからの秒、<code>dt</code> は前のフレームからの秒。</td></tr>
+        <tr><th>ts</th><td>段階に入ってからの秒。段階が変わると 0 に戻る。区間の列の時計に使う。</td></tr>
+        <tr><th>止めたときの姿</th><td>動きを止めた人と、動きを減らす設定の人が見る姿。段階の要点が出る瞬間を選ぶ。</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="a-after">
+    <nav class="chnav" data-auto aria-label="ページの移動"></nav>
+  </div>
+</section>
+
+</main>
+</div>
+<script>
+(() => {
+  const U = Stage.util, S = Stage.svg, A = Stage.anim, Z = Stage.zoom;
+
+  /* 丸い角の輪の path（時計回り。x,y が左上、r が角の丸み）。始点は上辺の中央 */
+  function loopPath(x, y, w, h, r) {
+    const cx = x + w / 2;
+    return `M${cx},${y} H${x + w - r} A${r},${r} 0 0 1 ${x + w},${y + r} V${y + h - r} A${r},${r} 0 0 1 ${x + w - r},${y + h} H${x + r} A${r},${r} 0 0 1 ${x},${y + h - r} V${y + r} A${r},${r} 0 0 1 ${x + r},${y} Z`;
+  }
+
+  /* ================================================================
+     場面1 粒を流す: 段階で決まる見た目（onStep）と、時間で変わる見た目（frame）を分ける
+     ================================================================ */
+  const s1 = {
+    steps: [
+      { title: '道を用意する', text: '粒が通る道は 1 本の path で描き、粒はまだ出さない。図の部品は setup で全部作り、段階では出し入れと色だけを変える。段階が進んでも部品の位置は変えない。読み手が図を覚え直さずに済む。' },
+      { title: '粒を流す', text: '`A.flow` が道に沿って{e|粒}を流す。粒の位置は毎フレームの dt で進めるが、出すか隠すかは `onStep` が段階の番号 i から決める。前から来ても後ろから戻っても、同じ姿になる。' },
+      { title: '速くして数える', text: '{x|門}を通った粒の数は、段階に入ってからの秒 `ts` と速さから計算して出す。毎フレーム足し上げないので、止めて再開しても、段階を飛んで来ても数がずれない。' },
+      { title: '向きを変える', text: '`set(\'reverse\', true)` で流れの向きだけを変える。向きや速さのような段階の設定は onStep に、粒の位置のような時間の積み上げは frame に置く。こう分けると、どの段階から開いても壊れない。' }
+    ],
+    setup(ctx) {
+      const svg = ctx.svg, st = ctx.state;
+      const d = loopPath(110, 110, 520, 330, 44);
+      st.path = S.path(d, { cls: 'f-none s-rule w10 round' }, svg);
+      S.path(d, { cls: 'f-none s-sf w6 round' }, svg);
+      st.flow = A.flow(st.path, { count: 26, speed: 60, r: 5, cls: 'f-e', parent: svg });
+      st.flow.show(false);
+      st.gate = S.line(370, 82, 370, 138, { cls: 's-dim w2 dash' }, svg);
+      st.gateTxt = S.text(370, 70, '門', { cls: 't-c t-sm t-dim' }, svg);
+      const g = S.g({ transform: 'translate(690,150)' }, svg);
+      S.rect(0, 0, 230, 150, { rx: 8, cls: 'f-sf s-rule w1' }, g);
+      S.text(115, 30, '門を通った数', { cls: 't-c t-b' }, g);
+      st.count = S.text(115, 92, '—', { cls: 't-c t-xxl t-mono t-b' }, g);
+      st.speedTxt = S.text(115, 128, '', { cls: 't-c t-sm t-dim t-mono' }, g);
+      st.dirTxt = S.text(370, 490, '', { cls: 't-c t-sm t-dim' }, svg);
+    },
+    // その段階の姿を全部決める（差分にしない）。前へ戻る・飛ぶ操作があるので、i だけから決まるように書く
+    onStep(ctx, i) {
+      const st = ctx.state, speed = i >= 2 ? 140 : 60;
+      st.flow.show(i >= 1);
+      st.flow.set('speed', speed);
+      st.flow.set('reverse', i >= 3);
+      st.gate.setAttribute('class', i >= 2 ? 's-x w2 dash' : 's-dim w2 dash');
+      st.gateTxt.setAttribute('class', i >= 2 ? 't-c t-sm t-b t-x' : 't-c t-sm t-dim');
+      st.speedTxt.textContent = i >= 1 ? `速さ ${speed} px/秒（誇張）` : '';
+      st.dirTxt.textContent = i >= 3 ? '向き 反時計回り' : i >= 1 ? '向き 時計回り' : '';
+    },
+    // dt = 0 でも正しく描く（止めているとき、段階や場面が変わるたびに dt = 0 で 1 回呼ばれる）。dt は粒の移動の積み上げにだけ使う
+    frame(ctx, t, dt) {
+      const st = ctx.state;
+      st.flow.update(dt);
+      if (ctx.step >= 2) {
+        const L = S.len(st.path), perSec = L ? st.flow.o.count * st.flow.o.speed / L : 0;
+        st.count.textContent = U.fmt(Math.floor(ctx.ts * perSec));
+      } else st.count.textContent = '—';
+    }
+  };
+
+  /* ================================================================
+     場面2 区間の列で動かす: U.seq で台本を書き、止めたときは要点の出る瞬間を描く
+     ================================================================ */
+  const DUR = [0.6, 1.4, 0.6, 1.4, 1.0];   // A で待つ・A→B・B で待つ・B→C・C で待つ（秒）
+  const TOTAL = DUR.reduce((a, b) => a + b, 0);
+  const PHASE = ['A で待つ', 'A から B へ動く', 'B で待つ', 'B から C へ動く', 'C で待つ'];
+  const REST = [4.4, 4.4, 4.4, 2 * TOTAL + 4.4];   // 止めたときに描く時刻（段階ごと。札が C に着いた所、周回は 2）
+  const BX = [180, 480, 780];
+  const s2 = {
+    steps: [
+      { title: '区間の列で動かす', text: '{d|札}の動きを、待つ 0.6 秒・動く 1.4 秒・待つ 0.6 秒…の列で書く。`U.seq` は時刻を列に当てはめ、今の区間の番号と区間の中の進み（0〜1）を返す。図の下の行が今の区間。' },
+      { title: '着いた箱に色を付ける', text: '札が待っている箱に{x|注目の色}を付ける。色は区間の番号から毎フレーム決めるが、クラスが変わるときだけ書き換える。点滅させず、色を付けたままにする。' },
+      { title: '止めたときの姿', text: '止める（スペースキー）と、`Stage.motion.playing` が偽になる。そのときは時刻を段階ごとに決めた値にして、札が C に着いた瞬間を描く。止めた人が見るのは、この 1 枚だけである。' },
+      { title: '周回を数える', text: '周回の数は `ts` を列の合計で割って出す。止めたときの時刻は周回 2 の所に決めてあるので、止めた人にも「数えている」ことが伝わる。' }
+    ],
+    setup(ctx) {
+      const svg = ctx.svg, st = ctx.state;
+      st.boxes = ['A', 'B', 'C'].map((name, k) => {
+        const r = S.rect(BX[k] - 90, 200, 180, 150, { rx: 10, cls: 'f-sf s-rule w15' }, svg);
+        S.text(BX[k], 236, '箱 ' + name, { cls: 't-c t-b t-lg' }, svg);
+        return r;
+      });
+      S.path(`M${BX[0]},300 H${BX[2]}`, { cls: 'f-none s-rule w2 dash' }, svg);
+      st.token = S.g({}, svg);
+      S.circle(0, 0, 17, { cls: 'f-d' }, st.token);
+      S.text(0, 5, '札', { cls: 't-c t-sm t-b t-sf' }, st.token);
+      st.phase = S.text(480, 400, '', { cls: 't-c t-md t-mid' }, svg);
+      st.laps = S.text(480, 140, '', { cls: 't-c t-xl t-mono t-b' }, svg);
+      st.note = S.g({ cls: 'fade hide' }, svg);   // 段階で出し入れする部品は、隠した状態で作っておく
+      S.label(st.note, 480, 460, '止めたときは、札が C に着いた瞬間を描く', { cls: 't-sm t-b t-x', box: 'f-sf s-x w1', w: 330 });
+    },
+    onStep(ctx, i) {
+      S.fade(ctx.state.note, i === 2);
+    },
+    frame(ctx) {
+      const st = ctx.state, i = ctx.step;
+      const T = Stage.motion.playing ? ctx.ts : REST[i];
+      const q = U.seq(T, DUR, true);
+      const x = q.i === 1 ? U.lerp(BX[0], BX[1], U.ease.inOut(q.f)) : q.i === 3 ? U.lerp(BX[1], BX[2], U.ease.inOut(q.f)) : BX[q.i / 2];
+      st.token.setAttribute('transform', `translate(${x.toFixed(1)},300)`);
+      const at = q.i % 2 === 0 ? q.i / 2 : -1;
+      st.boxes.forEach((r, k) => {
+        const cls = i >= 1 && k === at ? 'f-x-soft s-x w2' : 'f-sf s-rule w15';
+        if (r.getAttribute('class') !== cls) r.setAttribute('class', cls);
+      });
+      st.phase.textContent = `${PHASE[q.i]}（区間 ${q.i + 1} / ${DUR.length}）`;
+      st.laps.textContent = i >= 3 ? '周回 ' + Math.floor(T / TOTAL) : '';
+    }
+  };
+
+  /* ================================================================
+     場面3 箱を開く: Stage.zoom で、箱の位置から図いっぱいへ板を広げる
+     ================================================================ */
+  const s3 = {
+    steps: [
+      { title: '開く箱に合図する', text: 'これから開く{x|箱 B} の周りに、脈打つ枠を出す。読み手の目を、板が広がり始める位置へ先に向けておく。' },
+      { title: '板を開く', text: '段階に入って 0.8 秒後に、箱 B の位置から図いっぱいへ板が広がる（0.7 秒）。広がる間に元の図は薄れ、開き切ると消える。板の題で、どの箱の中かを書く。' },
+      { title: '板の中で動かす', text: '板の中の値は、開き切ってからの秒で 5 から 9 まで 1 ずつ増える。止めているときは、数え終わった 9 を出す。{h|1 のビット}は色と文字の両方で示す。' },
+      { title: '閉じて元の図へ', text: '段階が変わると板は閉じ、元の図が戻る。出力の箱が、板の中で数えた値 9 を読む。板の中で起きたことを、元の図の言葉に戻して終える。' }
+    ],
+    setup(ctx) {
+      const svg = ctx.svg, st = ctx.state;
+      const base = S.g({}, svg);
+      const box = (x, title, sub) => {
+        S.rect(x, 220, 170, 120, { rx: 10, cls: 'f-sf s-rule w15' }, base);
+        S.text(x + 85, 274, title, { cls: 't-c t-b t-lg' }, base);
+        S.text(x + 85, 298, sub, { cls: 't-c t-sm t-dim' }, base);
+      };
+      box(90, '入力', '数を受け取る');
+      box(395, '箱 B', 'レジスタ');
+      box(700, '出力', '値を読む');
+      S.arrow(base, 262, 280, 390, 280, 'd', { cls: 's-d w3' });
+      S.arrow(base, 567, 280, 695, 280, 'd', { cls: 's-d w3' });
+      st.out = S.text(785, 380, '', { cls: 't-c t-md t-b t-x' }, base);
+      st.src = { x: 395, y: 220, w: 170, h: 120 };
+      // 開いている間に消す図は、.fade を付けていない親（base）で包んで渡す
+      st.Z = Z.make(svg, [base]);
+      st.Z.add('reg', (g) => {
+        Z.title(g, '箱 B の中 — 4 ビットのレジスタ', '1 は h の色、0 は灰色。値は見本');
+        const bits = [0, 1, 2, 3].map((k) => {
+          const b = Z.bit(g, 300 + k * 120, 290, 84, 84, 36);
+          S.text(300 + k * 120, 360, 'ビット ' + (3 - k), { cls: 't-c t-sm t-dim' }, g);
+          return b;
+        });
+        const val = S.text(480, 440, '', { cls: 't-c t-xl t-mono t-b' }, g);
+        let shown = -1;
+        return {
+          // u は開き切ってからの秒、settled は止めているとき（数え終わった姿を出す）
+          frame(u, settled) {
+            const v = ctx.step >= 2 ? (settled ? 9 : Math.min(9, 5 + Math.floor(u / 0.9))) : 5;
+            if (v === shown) return;
+            shown = v;
+            bits.forEach((b, k) => b.set((v >> (3 - k)) & 1));
+            val.textContent = '値 = ' + v;
+          }
+        };
+      });
+    },
+    onStep(ctx, i) {
+      ctx.state.out.textContent = i >= 3 ? '読んだ値 9' : '';
+    },
+    frame(ctx) {
+      const st = ctx.state, i = ctx.step;
+      if (i === 0) Z.run(st.Z, { src: st.src, f: 0, t: ctx.ts });
+      else if (i === 1) Z.run(st.Z, Z.one(ctx, 'reg', st.src, 0.8));
+      else if (i === 2) Z.run(st.Z, { name: 'reg', src: st.src, f: 1, u: ctx.ts, settled: !Stage.motion.playing });
+      else Z.run(st.Z, null);
+    }
+  };
+
+  Stage.page({
+    meta: {
+      title: '動く図で段階を追うページ（見本）',
+      eyebrow: 'one-screen-animated-explainer ／ 見本',
+      legend: [{ c: 'e', label: '流れる粒' }, { c: 'd', label: '札・値' }, { c: 'h', label: '1 のビット' }, { c: 'x', label: '注目・変化' }]
+    },
+    scenes: { s1, s2, s3 }
+  });
+})();
+</script>
+</body>
+</html>
