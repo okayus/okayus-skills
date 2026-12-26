@@ -5,7 +5,7 @@ license: MIT
 compatibility: Designed for Claude Code and similar agents. Targets Cloudflare Workers with Hono 4 + Drizzle ORM + D1 (SQLite) on the cloudflare-workers-deploy-skeleton stack (Vite + @cloudflare/vite-plugin, pnpm), WebCrypto only (no nodejs_compat). Needs an existing cookie-session layer — third-party OAuth (mazuoboeru, `arctic`) or passkeys (cloudflare-workers-passkey-auth); the PAT path sits in front of it. Requires wrangler CLI for `wrangler secret put PAT_PEPPER`.
 metadata:
   author: okayus
-  version: "0.4.0"
+  version: "0.4.1"
 ---
 
 # Cloudflare Workers PAT (Bearer) auth for machine callers
@@ -28,7 +28,7 @@ Extracted from mazuoboeru (ADR-0001, `worker/auth/pat.ts`; in production since P
   - one busy agent writes `last_used_at` on every request → no throttle
 
 Do **not** use for:
-- Third-party developer apps that need a consent screen, refresh tokens or per-app client ids — that is being an OAuth *provider*, a different design
+- Third-party apps and hosted AI agents (ChatGPT, claude.ai) that need a consent screen, refresh tokens or per-app client ids — that is being an OAuth *provider*, a different design (`cloudflare-workers-mcp-oauth-server`)
 - Internal Worker-to-Worker calls with no user behind them — a service binding alone is enough, no token at all (a push on a user's behalf still carries that user's PAT, and between Workers on one zone it travels over a service binding — see the 1042 trap)
 - Anonymous API keys with no user behind them (metrics, public read APIs) — no `user_id`, no scopes; a different table
 - **Cloudflare API tokens** (`wrangler deploy`, CI) — unrelated despite the name; see `cloudflare-api-token-permissions`
@@ -39,6 +39,7 @@ Do **not** use for:
 |---|---|---|
 | **PAT (Bearer)** | ✓ | ~150 LOC, one table, works from `curl`; the user copies one secret by hand (ADR-0001) |
 | OAuth Device Authorization Grant | later | nicer CLI login, but +200 LOC and a polling endpoint; can be layered on top of PATs (ADR-0001) |
+| OAuth 2.1 provider + MCP server | ✓ | a consent page per agent, scopes picked by the user, short-lived tokens; worth it when an agent should *read* private data or cannot send a fixed token (`cloudflare-workers-mcp-oauth-server`) |
 | Cloudflare Access service token | ✗ | a machine identity, not a user; authz lives in the dashboard |
 | Service binding | ✗ (as authz) | only within one account — a self-hosted receiver in *another* account can't be bound; inside one account it is the transport for a PAT push (1042 trap), not a replacement for the user's token |
 | HMAC-signed webhook | ✗ | the same shared secret minus the user, scopes, revocation list and UI; pick it only when the receiver has no users / sessions at all |
@@ -284,7 +285,8 @@ State of the source project: the CLI's request builders are pure and table-teste
 - The cookie session itself — OAuth (`arctic`, mazuoboeru) or passkeys (`cloudflare-workers-passkey-auth`); this skill only plugs in front of it
 - The **sender** side of a per-user integration (storing other people's tokens encrypted, delivery ledger, retries) — planned `cloudflare-workers-outbound-integration`
 - Rate-limit binding config, WAF rules, observability setup — `cloudflare-workers-bot-scan-defense`
-- OAuth device flow for CLI login, being an OAuth provider, refresh tokens
+- OAuth device flow for CLI login
+- Being an OAuth provider for AI agents (consent page, refresh tokens, `/mcp`) — `cloudflare-workers-mcp-oauth-server`
 - **Cloudflare API tokens** for `wrangler` / CI — `cloudflare-api-token-permissions`
 - Playwright wiring and the seeded-session seam — `cloudflare-workers-e2e-playwright`
 
