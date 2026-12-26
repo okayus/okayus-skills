@@ -146,7 +146,7 @@ Tell the owner, on the consent page and in the security notes: reading sends the
 
 ## Unverified claims — confirm while implementing, then write back
 
-- UNVERIFIED: a real agent finishing the connection and calling a tool in production. Claude Code got through discovery, CIMD and consent, and the code came back to the browser (2026-12-25); the exchange that follows has only been seen in e2e.
+- UNVERIFIED: a real agent calling a tool in production. Claude Code 2.1.348 does connect: `claude mcp get` reports `✔ Connected` with the token it was granted (2026-12-26). The calls that follow have only been seen in e2e.
 - UNVERIFIED: `/mcp` within the Free plan's 10 ms of CPU per request. Look at the CPU time of `/mcp` invocations in Workers Logs; over the limit the client sees error 1102.
 - UNVERIFIED: revocation across locations in production. The late-listed token is covered by a unit test with a stubbed `list`.
 - UNVERIFIED: agents other than Claude Code. Their rows in the agents table come from the vendors' docs and published client documents, not from a connection.

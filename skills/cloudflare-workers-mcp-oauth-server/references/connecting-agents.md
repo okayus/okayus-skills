@@ -1,6 +1,6 @@
 # Connecting agents
 
-Read from the vendors' documentation on 2026-12-26, and compared with the client documents behind the four client IDs below. Only Claude Code has been tried. Check the linked page before relying on a value.
+Read from the vendors' documentation on 2026-12-26, and compared with the client documents behind the four client IDs below. Only Claude Code has been connected to the original app. Check the linked page before relying on a value.
 
 ## Who announces itself how
 
