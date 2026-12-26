@@ -143,7 +143,7 @@ jobs:
           RCLONE_CONFIG_R2_NO_CHECK_BUCKET: "true" # required with Object-level token permissions (developers.cloudflare.com/r2/examples/rclone/)
 ```
 
-`copy` is additive: a photo deleted from the live bucket stays in the backup. `rclone sync` would mirror the deletion on its next run, so it protects against an accidental delete only until then. Put a bucket lock or a lifecycle rule on the backup bucket so the backup itself can't be wiped, and let the lifecycle rule expire what the app has deleted. Restore is the same command with the remotes swapped, followed by a D1 restore from the matching weekly export.
+`copy` is additive: a photo deleted from the live bucket stays in the backup. `rclone sync` would mirror the deletion on its next run, so it protects against an accidental delete only until then. Put a bucket lock (an age-based retention rule) on the backup bucket so the backup itself can't be wiped. A lifecycle rule protects nothing: it only expires objects by prefix and age, copies of live photos included, so use one only to clean up copies older than the lock period. Restore is the same command with the remotes swapped, followed by a D1 restore from the matching weekly export.
 
 ## Runbook
 

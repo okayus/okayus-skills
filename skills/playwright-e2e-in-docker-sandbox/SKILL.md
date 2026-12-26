@@ -5,7 +5,7 @@ license: MIT
 compatibility: Designed for Claude Code and similar agents. Assumes the `claude-code-docker-sandbox` environment (Docker Compose, default-deny egress firewall, bind-mounted repo) and a Playwright suite that targets a local `wrangler dev` server — typically wired per `cloudflare-workers-e2e-playwright`. The bake recipe installs Chromium; adapt for other browsers.
 metadata:
   author: okayus
-  version: "0.2.1"
+  version: "0.2.2"
 ---
 
 # Playwright e2e inside the Docker sandbox (credential-free, zero runtime egress)
@@ -53,8 +53,9 @@ Do **not** use for:
       v4 key no longer hangs, see Trap 1, but stripping keeps e2e independent of the limiter)
 - [ ] The `.dev.vars` copy that `@cloudflare/vite-plugin` 1.x writes into `dist/<worker>/` is
       neutralised — deleted by `prepare-config`, or every key overridden with `--var`
-- [ ] `wrangler dev` binds `--ip 127.0.0.1` (not `localhost`), and `ORIGIN` + Playwright
-      `baseURL` use the same literal host
+- [ ] `wrangler dev` binds `--ip 127.0.0.1` (not `localhost`); `ORIGIN` and Playwright
+      `baseURL` match each other — `http://localhost:<port>` for passkey apps (a WebAuthn
+      RP ID cannot be an IP address), the literal IP is fine otherwise
 
 ## Bake the browser at image-build time
 
@@ -155,9 +156,12 @@ has the full write-up.
 Symptom: `wrangler dev` is "Ready", TCP connects, but the Worker **never returns a byte** —
 no CSP error, no SQLite error, just a stall. Bound to `localhost` (the `dev.ip` default),
 routing stalls on IPv4/IPv6 resolution in the container (`localhost` → both `127.0.0.1`
-and `::1`). Fix: use `127.0.0.1` literally **end to end** — the bind, `ORIGIN`, and
-Playwright `baseURL` must all agree (a host/`ORIGIN` mismatch also 403s mutations via the
-CSRF check):
+and `::1`). Fix: bind `127.0.0.1` literally. `ORIGIN` and Playwright `baseURL` must agree
+with each other (a host/`ORIGIN` mismatch also 403s mutations via the CSRF check). For an
+app with passkeys keep both on `http://localhost:<port>` with `RP_ID=localhost` — a
+WebAuthn RP ID cannot be an IP address, and the browser still reaches the `127.0.0.1`
+bind through `localhost`. An app without WebAuthn (OAuth seam only) can use the IP for
+all three:
 
 ```jsonc
 "e2e:server": "… wrangler dev --config dist/<bundle>/wrangler.json --persist-to .wrangler/state --ip 127.0.0.1 --port 5399"

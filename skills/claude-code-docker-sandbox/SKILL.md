@@ -5,7 +5,7 @@ license: MIT
 compatibility: Designed for Claude Code and similar agents. Targets Linux/macOS hosts with Docker + Docker Compose v2. Container is node:24 (LTS) base, non-root `node` user, iptables/ipset egress firewall (needs NET_ADMIN + NET_RAW). Host editor + git stay outside the container; only npm/build/agent execution is isolated.
 metadata:
   author: okayus
-  version: "0.6.2"
+  version: "0.6.3"
 ---
 
 # Claude Code Docker Sandbox
@@ -14,7 +14,7 @@ Get a Node/JS project to the state where **`npm install`, build tools, and Claud
 
 **Why do this**: supply-chain attacks execute arbitrary code at dependency-install/build time and at run time — npm `postinstall` scripts, Rust `build.rs`, Haskell custom `Setup.hs`, Go `go generate` / malicious module code in tests are all the same class of hole. A naked `npm install` / `cargo build` / `cabal build` / `go build` on the host can read `~/.ssh`, `~/.aws/credentials`, exfiltrate over the network, or backdoor your shell rc files. This skill confines all of that to a container whose only network egress is an explicit allowlist (the package registry, GitHub, your model API, your deploy target) — everything else is rejected at the OS level.
 
-**Languages**: the base image is `node:24` (current Node LTS) because Claude Code itself is an npm package and needs a Node runtime even in a Rust-, Haskell-, or Go-only project. It must be a **Node ≥ 22** line: `@anthropic-ai/claude-code@latest` now declares `engines.node >=22`, so an older base like `node:20` installs with an `EBADENGINE` warning and the in-container agent misbehaves — pin the base to the current LTS and bump the major as new LTS lines land. Rust (rustup), Haskell (GHCup), and Go (official tarball) are **opt-in `--build-arg` layers** on top — see [Language toolchains](#language-toolchains-rust--haskell--go).
+**Languages**: the base image is `node:24` (maintenance LTS since 2026-10) because Claude Code is installed and updated through npm, even in a Rust-, Haskell-, or Go-only project. Keep it on a maintained LTS line and bump the major as new LTS lines land: `@anthropic-ai/claude-code` declares `engines.node >=18` (2.1.358, checked 2026-12-26), so the floor comes from Node's own support schedule, not from Claude Code. `node:24` is the base this template was built and run with; Node 26 has been the active LTS since 2026-10-28 and is not yet built here. Rust (rustup), Haskell (GHCup), and Go (official tarball) are **opt-in `--build-arg` layers** on top — see [Language toolchains](#language-toolchains-rust--haskell--go).
 
 This is the **non-VS-Code** path. Anthropic's official `.devcontainer/` reference assumes a VS Code / Dev Containers spec editor. Here the same hardened `Dockerfile` + `init-firewall.sh` are driven by a plain `docker-compose.yml`, so the workflow is `docker compose exec dev zsh` + any host editor.
 

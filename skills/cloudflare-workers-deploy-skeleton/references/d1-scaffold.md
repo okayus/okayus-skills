@@ -12,7 +12,7 @@ SELECT 1;
 
 Alternatives that also work:
 - `SELECT 0;`
-- `-- intentionally empty` — but a no-op comment file generates no audit trail in the `d1_migrations` meta table. `SELECT 1` produces a row you can `wrangler d1 migrations list` and confirm `(Applied)`
+- `-- intentionally empty` — but a no-op comment file generates no audit trail in the `d1_migrations` meta table. `SELECT 1` produces a row you can read back with `wrangler d1 execute <db-name> --remote --command "SELECT * FROM d1_migrations"`
 
 ## Why not just skip it
 
@@ -51,13 +51,13 @@ Drizzle-kit is a migration **generator**, not a migration **applier**. `wrangler
 pnpm --filter @<scope>/web exec wrangler d1 migrations list <db-name> --remote
 ```
 
-Expected:
+Expected (the command lists migrations that are not yet applied, so an applied `0000_init` shows as nothing left to do):
 ```
-┌──────────────────────────┬───────────────────────────┐
-│ name                     │ created_at                │
-├──────────────────────────┼───────────────────────────┤
-│ 0000_init.sql            │ <UTC timestamp>           │
-└──────────────────────────┴───────────────────────────┘
+✅ No migrations to apply!
 ```
 
-If the table is empty, migrations never applied in prod — check CI logs for the migrations step.
+If `0000_init.sql` is listed instead, the migration never applied in prod — check CI logs for the migrations step. To see the applied rows themselves:
+
+```bash
+pnpm --filter @<scope>/web exec wrangler d1 execute <db-name> --remote --command "SELECT * FROM d1_migrations"
+```

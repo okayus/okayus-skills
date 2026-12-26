@@ -1,11 +1,11 @@
 ---
 name: cloudflare-cron-to-discord
-description: Wire a Cloudflare Workers Cron Trigger to post to a Discord Webhook using the pure-function-then-boundary architecture. Use when adding scheduled notifications (daily summaries, reminders, health pings) to a Workers app. Covers the domain/boundary split (pure message builder + throw-less boundary sender), environment-timezone-independent UTC→JST conversion, vitest mock testing of the boundary, dev/prod webhook naming discipline that makes cross-contamination detectable, the secret management workflow, and local Cron testing via `/cdn-cgi/handler/scheduled` (plus the legacy `@cloudflare/vite-plugin@0.1.x` caveat, which has no local Cron endpoint at all). Assumes you already have a working Cloudflare Workers skeleton (see cloudflare-workers-deploy-skeleton).
+description: Wire a Cloudflare Workers Cron Trigger to post to a Discord Webhook using the pure-function-then-boundary architecture. Use when adding scheduled notifications (daily summaries, reminders, health pings) to a Workers app. Covers the domain/boundary split (pure message builder + throw-less boundary sender), environment-timezone-independent UTC→JST conversion, vitest mock testing of the boundary, dev/prod webhook naming discipline that makes cross-contamination detectable, the secret management workflow, and local Cron testing via `/cdn-cgi/local/scheduled`. Assumes you already have a working Cloudflare Workers skeleton (see cloudflare-workers-deploy-skeleton).
 license: MIT
 compatibility: Designed for Claude Code and similar agents. Targets Cloudflare Workers with vitest (Node env); framework-agnostic — a Hono skeleton is the typical host but nothing here depends on it. Requires an existing Workers skeleton with a `scheduled` handler and `types.ts` Bindings. Requires Discord server admin or "Manage Webhooks" permission to create webhooks.
 metadata:
   author: okayus
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Cloudflare Cron → Discord Webhook
@@ -92,15 +92,15 @@ High-level; detailed commands in [references/operations.md](references/operation
 6. **Agent**: Commit → push → user merges → auto-deploy
 7. **Validate prod**: `wrangler tail` shows `[cron] fired at ...` at scheduled time, Discord prod channel receives `[<project>] cron fired at <JST> (skeleton)` message
 
-## Local Cron testing (`/cdn-cgi/handler/scheduled`)
+## Local Cron testing (`/cdn-cgi/local/scheduled`)
 
-Current toolchains expose a local test endpoint for the scheduled handler — both `wrangler dev` (default `:8787`) and `@cloudflare/vite-plugin@1.x` (default `:5173`):
+Current toolchains expose a local test endpoint for the scheduled handler — `wrangler dev` ≥ 4.117.0 (default `:8787`) and `@cloudflare/vite-plugin` ≥ 1.49.1, 2.x included (default `:5173`):
 
 ```bash
-curl "http://localhost:5173/cdn-cgi/handler/scheduled?cron=15+*+*+*+*"
+curl "http://localhost:5173/cdn-cgi/local/scheduled?cron=15+*+*+*+*"
 ```
 
-The `cron` query param should match an expression in `triggers.crons`. In `wrangler dev` you can also press the `s` hotkey to fire the handler interactively. (Source: [Workers Cron Triggers docs](https://developers.cloudflare.com/workers/configuration/cron-triggers/), verified 2026-08-07.)
+`cron` is optional and sets the expression the handler sees; add `&format=json` for a JSON result. `/cdn-cgi/handler/scheduled` is the older name: `wrangler dev` and vite-plugin 1.x rewrite it to the path above, vite-plugin 2.x does not, so on 2.x the old path is just another app route. The Local Explorer (`/cdn-cgi/local/explorer`, recent wrangler / vite-plugin) can fire a Cron Trigger from the browser as well. (Source: [Workers Cron Triggers docs](https://developers.cloudflare.com/workers/configuration/cron-triggers/#test-cron-triggers-locally) and the [vite-plugin v2 migration notes](https://developers.cloudflare.com/workers/vite-plugin/v2-beta/#local-testing-endpoints), verified 2026-12-26.)
 
 **Legacy caveat (`@cloudflare/vite-plugin@0.1.x` / wrangler 3 baseline)**: 0.1.x implements **no** local Cron endpoint at all — the old `/__scheduled` path falls through to the SPA HTML. On that baseline, either bump to `vite-plugin@^1` + `wrangler@^4` simultaneously (major version jump, treat as its own task) or skip local Cron testing and rely on vitest mocks + prod verification (`wrangler tail` at the next scheduled fire). Full tradeoffs in [references/operations.md](references/operations.md).
 

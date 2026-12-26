@@ -5,7 +5,7 @@ license: MIT
 compatibility: Designed for Claude Code and similar agents. Targets Cloudflare D1 + GitHub Actions + pnpm monorepos. Requires a deployed Workers project with a working `CLOUDFLARE_API_TOKEN` secret already configured for deploys (extends the same token's permission scope). Uses `peter-evans/create-pull-request@v7` action.
 metadata:
   author: okayus
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Cloudflare D1 weekly backup via auto-opened PR
@@ -110,7 +110,7 @@ Alternative: invoke wrangler directly from repo root with `cd`. Slightly cleaner
 
 ## The cron schedule (UTC vs JST)
 
-GitHub Actions cron is **UTC always**. There's no timezone option. To translate:
+GitHub Actions cron runs in UTC by default. Each `on.schedule` entry also accepts an optional `timezone` (an IANA name such as `Asia/Tokyo`), which removes the conversion below; the table is for workflows that stay on UTC:
 
 | Desired local fire time | UTC cron |
 |---|---|
@@ -185,22 +185,23 @@ After this, the cron fires weekly and you only do step 6 + 7 each Sunday.
 
 ## Restore procedure (when you need it)
 
-Inverse of export — `wrangler d1 execute` with `--file`:
+`wrangler d1 execute` with `--file` loads a dump, but not into the database it came from. The dump is `CREATE TABLE` + `INSERT` with no `DROP` and no `IF NOT EXISTS`, so it does not wipe anything: against a database that still has the tables it fails at the first `CREATE TABLE` (SQLite rejects an existing table; not re-measured on D1). Restore into a new, empty database:
 
 ```bash
-# DESTRUCTIVE — wipes current data. Use with care.
-wrangler d1 execute <db-name> --remote --file backups/backup-weekly-<date>.sql
+wrangler d1 execute <new-db-name> --remote --file backups/backup-weekly-<date>.sql
 ```
 
-For partial restores (e.g., recovering one user's credentials after a corruption incident), grep the relevant `INSERT` statements out of the SQL dump and run them via `--command`:
+A raw export is not ordered parent-first, and D1 always enforces foreign keys, so even an empty target can fail with `no such table`. `cloudflare-d1-keyless-host-backup` ships `d1-restore-sql.mjs`, which reorders the dump, and a restore drill to run locally first.
+
+For partial restores (e.g., recovering one user's credentials after a corruption incident), grep the relevant `INSERT` statements out of the SQL dump into a file and run that file. The dump quotes table names, so the pattern needs the double quotes:
 
 ```bash
-grep "INSERT INTO credentials" backups/backup-weekly-2026-04-23.sql | \
-  grep "<user-id>" | \
-  xargs -I{} wrangler d1 execute <db-name> --remote --command "{}"
+grep '^INSERT INTO "credentials"' backups/backup-weekly-2026-04-23.sql | \
+  grep "<user-id>" > /tmp/partial-restore.sql
+wrangler d1 execute <db-name> --remote --file /tmp/partial-restore.sql
 ```
 
-(Be careful with quoting; for production use, dry-run on `--local` first.)
+(Dry-run on `--local` first.)
 
 ## Scope boundary — what this skill does NOT cover
 

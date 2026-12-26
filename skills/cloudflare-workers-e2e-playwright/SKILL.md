@@ -5,7 +5,7 @@ license: MIT
 compatibility: Designed for Claude Code and similar agents. Targets Cloudflare Workers with Hono + Vite + @cloudflare/vite-plugin + Playwright, with either WebAuthn (passkey) auth via `@simplewebauthn` OR third-party OAuth (Google / GitHub, e.g. via `arctic`). Requires wrangler CLI. Assumes you already have a working Cloudflare Workers skeleton and a strict CSP middleware in place — if not, see `cloudflare-workers-deploy-skeleton` first.
 metadata:
   author: okayus
-  version: "0.4.1"
+  version: "0.4.2"
 ---
 
 # Cloudflare Workers + Playwright e2e (without the two silent traps)
@@ -248,7 +248,7 @@ place.
 ## Scope boundary — what this skill does NOT cover
 
 - Initial Cloudflare Workers + Vite setup — use `cloudflare-workers-deploy-skeleton` first
-- Cron Trigger testing — keep Cron out of Playwright e2e; test the pure functions in unit tests, poke the local scheduled endpoint (`/cdn-cgi/handler/scheduled`) by hand when needed, and verify production firing via `wrangler tail`. See `cloudflare-cron-to-discord` skill
+- Cron Trigger testing — keep Cron out of Playwright e2e; test the pure functions in unit tests, poke the local scheduled endpoint (`/cdn-cgi/local/scheduled`) by hand when needed, and verify production firing via `wrangler tail`. See `cloudflare-cron-to-discord` skill
 - Visual regression / screenshot diff testing — out of scope; Playwright supports it but it's a different concern
 - Mocking strategies for external APIs called from the Worker — Phase 9 narrow scope assumes the Worker hits real D1 + real (testable) HTTP endpoints
 

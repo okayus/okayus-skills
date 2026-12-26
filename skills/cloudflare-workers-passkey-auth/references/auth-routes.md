@@ -38,10 +38,14 @@ import type { Env } from "../types";
 // Binding + limits live in wrangler.jsonc `ratelimits` — see cloudflare-workers-bot-scan-defense
 // (30 req / 60 s per IP is enough for a family and still stops scanners).
 export const authRateLimit = createMiddleware<Env>(async (c, next) => {
-  const ip = c.req.header("CF-Connecting-IP") ?? "unknown";
-  const { success } = await c.env.AUTH_RATE_LIMITER.limit({ key: ip });
-  if (!success) {
-    return c.json({ error: { type: "rate_limited", message: "Too many requests" } }, 429);
+  // Fail open: the e2e config strips the binding, so it can be absent.
+  const limiter = c.env.AUTH_RATE_LIMITER;
+  if (limiter) {
+    const ip = c.req.header("CF-Connecting-IP") ?? "unknown";
+    const { success } = await limiter.limit({ key: ip });
+    if (!success) {
+      return c.json({ error: { type: "rate_limited", message: "Too many requests" } }, 429);
+    }
   }
   await next();
 });

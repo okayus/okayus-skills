@@ -89,7 +89,7 @@ Common urges to expand the e2e suite that should be resisted:
 | "Test the registration validation rules (min length, special chars, ...)" | Unit on the parser |
 | "Test that copy-link button copies the right URL" | Component-level, not wiring |
 | "Test pagination on long lists" | Domain logic, can be unit-tested |
-| "Test cron firing → notification delivery" | Cron tests don't work in dev (`/__scheduled` caveat); manual prod smoke instead |
+| "Test cron firing → notification delivery" | Out of e2e scope: poke `/cdn-cgi/local/scheduled` by hand in dev (see `cloudflare-cron-to-discord`) and smoke-test prod manually |
 
 The reject list should grow over time as you encounter more "should we add this?" questions. Add the question + the rejection reason to your test-scope doc, so future you doesn't relitigate the same decision.
 

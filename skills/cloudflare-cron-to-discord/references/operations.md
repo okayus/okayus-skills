@@ -91,7 +91,7 @@ When scheduling-to-Discord goes wrong, figure out what you're seeing before debu
 |---|---|---|---|
 | ✓ | ✓ | Nothing wrong | You're done |
 | ✓ | ✗ | Prod secret wrong, deploy not reflected, or Cron not firing in prod | B-1 → B-2 → B-3 below |
-| ✗ | ✓ | `.dev.vars` missing / wrong, OR no local scheduled endpoint (0.1.x baseline) | Verify `.dev.vars`; on current toolchains use `/cdn-cgi/handler/scheduled` (see below) |
+| ✗ | ✓ | `.dev.vars` missing / wrong, OR no local scheduled endpoint (0.1.x baseline) | Verify `.dev.vars`; on current toolchains use `/cdn-cgi/local/scheduled` (see below) |
 | ✗ | ✗ | Code-level issue, or webhook URL itself invalid | Check `pnpm test`, then webhook URL validity |
 | Dev msg → prod ch | — | `.dev.vars` has prod URL (you pasted prod URL into dev) | Re-paste correct URL to `.dev.vars`, consider rotating prod webhook (dev may have logged prod URL) |
 | Prod msg → dev ch | — | Prod secret has dev URL | `wrangler secret put DISCORD_WEBHOOK_URL` with correct prod URL, verify via manual trigger |
@@ -226,15 +226,15 @@ Rotation tracking helps spot patterns (e.g., if rotations happen more than yearl
 
 ## Local Cron testing in detail
 
-### What works on current toolchains (verified 2026-08-07)
+### What works on current toolchains (verified 2026-12-26)
 
-Both `wrangler dev` (default `:8787`) and `@cloudflare/vite-plugin@1.x` (default `:5173`) expose the official local test endpoint:
+`wrangler dev` ≥ 4.117.0 (default `:8787`) and `@cloudflare/vite-plugin` ≥ 1.49.1, 2.x included (default `:5173`), expose the official local test endpoint:
 
 ```bash
-curl "http://localhost:5173/cdn-cgi/handler/scheduled?cron=15+*+*+*+*"
+curl "http://localhost:5173/cdn-cgi/local/scheduled?cron=15+*+*+*+*"
 ```
 
-The `cron` query param should match an expression in `triggers.crons`. `wrangler dev` can additionally fire the handler interactively with the `s` hotkey. Source: <https://developers.cloudflare.com/workers/configuration/cron-triggers/>.
+`cron` is optional and sets the expression the handler sees; `&time=<epoch ms>` sets the scheduled time and `&format=json` returns the result as JSON. `/cdn-cgi/handler/scheduled` is the older name: `wrangler dev` and vite-plugin 1.x rewrite it to the path above, vite-plugin 2.x does not. The Local Explorer (`/cdn-cgi/local/explorer`, recent wrangler / vite-plugin) can fire a Cron Trigger from the browser as well. Sources: <https://developers.cloudflare.com/workers/configuration/cron-triggers/#test-cron-triggers-locally>, <https://developers.cloudflare.com/workers/vite-plugin/v2-beta/#local-testing-endpoints>.
 
 ### What doesn't work (`@cloudflare/vite-plugin@0.1.x` legacy)
 
@@ -291,7 +291,7 @@ Which bumps to `^4.x`. Then update any wrangler command in docs / scripts:
 
 **Option C — `wrangler dev` in parallel with `vite dev`** (legacy):
 
-You can run `wrangler dev` separately (typically port 8787) while `vite dev` is on 5173. `wrangler dev` hits the actual Worker and does implement the local scheduled endpoint (`/cdn-cgi/handler/scheduled` on wrangler 4; `/__scheduled` in the wrangler 3 era). But routing requests between the two ports is painful, and not worth setting up for most cases. Mentioned for completeness.
+You can run `wrangler dev` separately (typically port 8787) while `vite dev` is on 5173. `wrangler dev` hits the actual Worker and does implement the local scheduled endpoint (`/cdn-cgi/local/scheduled` on wrangler ≥ 4.117.0, which also rewrites the older `/cdn-cgi/handler/scheduled`; `/__scheduled` in the wrangler 3 era). But routing requests between the two ports is painful, and not worth setting up for most cases. Mentioned for completeness.
 
 ## Secret value check: is my prod secret correct?
 
