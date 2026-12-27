@@ -208,9 +208,11 @@ and `::1`, and the dual-stack hand-off doesn't complete. A minimal Worker bound 
 `--ip 127.0.0.1` responds immediately, which isolates it as a **bind-name** problem, not a
 Worker-logic one.
 
-**Fix.** Use `127.0.0.1` literally, end to end — the bind, the `ORIGIN`, and Playwright's
-`baseURL` must all agree (mismatched host vs `ORIGIN` also 403s mutations via the CSRF
-Origin check):
+**Fix.** Bind `127.0.0.1` literally. The `ORIGIN` and Playwright's `baseURL` must agree
+with each other (mismatched host vs `ORIGIN` also 403s mutations via the CSRF Origin
+check). The example below is for an app without WebAuthn; with passkeys keep `baseURL`
+and `ORIGIN` on `http://localhost:5399` with `RP_ID=localhost` (a WebAuthn RP ID cannot
+be an IP address) and change only the bind:
 
 ```jsonc
 // e2e:server script — NB: same --persist-to as your migrations (the main e2e skill's Trap 2)
@@ -219,7 +221,7 @@ Origin check):
 
 ```typescript
 // playwright.config.ts
-const baseURL = "http://127.0.0.1:5399";   // NOT http://localhost:5399
+const baseURL = "http://127.0.0.1:5399";   // passkey apps: "http://localhost:5399" (the bind stays 127.0.0.1)
 ```
 
 ```

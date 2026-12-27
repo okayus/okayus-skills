@@ -34,7 +34,7 @@
 ```
 
 Version pinning notes:
-- Baseline is current **wrangler v4 + vite-plugin 1.x** (the versions above were current at 2026-08 — take the latest at generation time). Projects still on `wrangler@3.x` / `vite-plugin@0.1.x` keep working but have no local Cron-testing endpoint and get no new features — plan the bump via the official [update-v3-to-v4 guide](https://developers.cloudflare.com/workers/wrangler/migration/update-v3-to-v4/)
+- Baseline is current **wrangler v4 + vite-plugin 1.x** (the versions above were current at 2026-08 — take the latest wrangler 4.x and vite-plugin 1.x at generation time. Do not take `@cloudflare/vite-plugin` 2.x, the npm `latest` since 2026-12-08: it reads only `cloudflare.config.ts`, and wrangler cannot deploy what it builds. The 1.x line is the `latest-1` dist-tag). Projects still on `wrangler@3.x` / `vite-plugin@0.1.x` keep working but have no local Cron-testing endpoint and get no new features — plan the bump via the official [update-v3-to-v4 guide](https://developers.cloudflare.com/workers/wrangler/migration/update-v3-to-v4/)
 - Worker types come from **`wrangler types`** (generates `worker-configuration.d.ts`; re-run after any binding change) — the current official recommendation. The older `@cloudflare/workers-types` package still works but is no longer the default path
 - **Don't add `drizzle-kit` / `drizzle-orm` yet.** The empty `0000_init.sql` validates the migration pipeline without an ORM dependency. Defer ORM until you have a schema to generate
 

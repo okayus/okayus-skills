@@ -12,7 +12,7 @@ import type { DisplayName, UserId } from "./domain/auth";
 export type Bindings = {
   DB: D1Database;
   ASSETS: Fetcher;
-  AUTH_RATE_LIMITER: RateLimit;
+  AUTH_RATE_LIMITER?: RateLimit; // absent in e2e (binding stripped) — authRateLimit fails open
   SESSION_SECRET: string; // openssl rand -hex 32 ; signs the session JWT AND the challenge cookie
   RP_ID: string; //  hostname only, e.g. "app.<your-subdomain>.workers.dev" — permanent (see SKILL.md)
   ORIGIN: string; //  "https://app.<your-subdomain>.workers.dev" — must equal the browser origin

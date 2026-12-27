@@ -85,8 +85,10 @@ skill:
 
 1. **No `e2e:install`.** The egress firewall blocks the Playwright CDN at runtime; the
    browser is baked into the image at build time instead (`INSTALL_PLAYWRIGHT` build arg).
-2. **`127.0.0.1`, not `localhost`.** `baseURL`, the `--ip` bind, and `ORIGIN` all use the
-   literal IP — a `localhost` bind stalls on dual-stack resolution in-container.
+2. **Bind `127.0.0.1`, not `localhost`.** Only the `--ip` bind takes the literal IP — a
+   `localhost` bind stalls on dual-stack resolution in-container. `baseURL` and `ORIGIN`
+   must match each other; with passkeys they stay on `http://localhost:<port>`
+   (`RP_ID=localhost` — a WebAuthn RP ID cannot be an IP address).
 3. **Gated `--no-sandbox` + config strip.** `launchOptions: process.env.DEVCONTAINER ?
    { args: ["--no-sandbox"] } : {}`, and a `prepare-config.ts` strips the rate-limit
    binding (`unsafe` / `ratelimits`) from the built config.

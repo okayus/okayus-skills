@@ -170,7 +170,7 @@ HOST=https://<project>.<your-cf-subdomain>.workers.dev
 curl -s "$HOST/health"        # → {"status":"ok"}
 curl -si "$HOST/" | head -10  # → 200 + <h1>...
 pnpm --filter @<scope>/web exec wrangler d1 migrations list <db-name> --remote
-# → 0000_init (Applied)
+# → ✅ No migrations to apply!   (it lists unapplied files; `0000_init` showing up here means it did not apply)
 ```
 
 Cron trigger will fire at the next scheduled time. Confirm via:

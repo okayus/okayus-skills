@@ -26,6 +26,9 @@
 | Cloudflare 製品仕様（wrangler 設定キー・製品名・制限値・API・料金境界） | https://developers.cloudflare.com の現行ページを WebFetch |
 | Claude Code の挙動・設定・CLI に言及する記述 | ローカル changelog キャッシュ `~/.claude/cache/changelog.md` を Read（+必要なら https://code.claude.com/docs/ ） |
 | GitHub Actions / gh CLI / GitHub App の仕様 | https://docs.github.com の現行ページ |
+| `cf` CLI のコマンドと `cloudflare.config.ts` | https://developers.cloudflare.com/cf/ と、起動プロンプトが渡すコマンド索引（`cf` の版つき） |
+| Vite+（`vp`）・Void のコマンドと設定 | パッケージ同梱の docs（`node_modules/vite-plus/docs/`、`node_modules/void/docs/`）か https://viteplus.dev 、https://void.cloud |
+| npm パッケージの版と破壊的変更 | 起動プロンプトが渡す版の表（親が `npm view <pkg> version dist-tags` で取る）と、その CHANGELOG・移行ガイド。版の差だけでは所見にせず、skill の記述かコードが新しい版で壊れる・誤りになる場合に書く |
 | 外部 vendored コンテンツ | 上流リポジトリとの sync 確認（専用手順、通常レビュー対象外） |
 
 **裏取りルール（最重要）**: 陳腐化の所見には (1) skill 内の該当記述の file:line、(2) 現行仕様の出典 URL、(3) 確認日を必ず添える。裏取りできなかった疑いは断定せず `要確認` マークを付ける。**現行仕様を確認せずに「古いはず」と書くことを禁止する。** バージョン番号・製品名・URL・設定キー名・デフォルト値は特に重点的に照合する。
@@ -48,7 +51,24 @@
 
 (d) の所見は原則 med か low。従うと壊れる場合だけ high にする。
 
-## 出力フォーマット（これ以外を返さない・全体で最大 120 行）
+## 観点 (e) 移行 — 標準ツールの乗り換え
+
+旧ツールが動き続けていても、上流の標準が別のツールに移ったときに当てる観点。乗り換えの対象（旧ツール → 新ツール）と、親セッションが確認した対応表は起動プロンプトで渡される。対象が渡されなければ (e) は書かない。
+
+skill の中で旧ツールに依存する記述を、次の 4 つに分ける。
+
+| 分類 | 意味 |
+|---|---|
+| swap | コマンド・設定キー・ファイル名を置き換えれば足りる。対応は新ツールの docs で確認できる |
+| remeasure | 実測の罠・数値・再現手順が旧ツールの挙動に依存する。新ツールで測り直さないと書けない |
+| no-equivalent | 新ツールに相当する機能が無い。旧ツール（か API の直叩き）を残す |
+| superseded | 新ツールが skill の手順そのものを肩代わりする。skill の一部か全部が要らなくなる候補 |
+
+- 所見は 1 分類につき 1 行にまとめ、代表の file:line と新ツール側の出典を添える。
+- 新ツールでの挙動を実測なしに断定しない。docs にある事柄は docs の記述として書き、skill の実測の罠が新ツールで消えるかどうかは remeasure にする。
+- (e) の所見は原則 med。旧記述のままでは新規プロジェクトで動かない箇所（上流の既定が新ツール前提に変わった箇所）だけ high にする。
+
+## 出力フォーマット（これ以外を返さない・1 skill につき最大 120 行）
 
 ```
 ## <skill-name>
@@ -57,8 +77,13 @@
 - verdict: keep | needs-update | split-candidate | needs-update+split
 
 ### findings
-- [a|b|c|d][high|med|low] <所見 1 行> | evidence: <file:line> | fix: <1 行修正案> | source: <URL>（b 軸は必須）| 要確認（該当時のみ）
+- [a|b|c|d|e][high|med|low] <所見 1 行> | evidence: <file:line> | fix: <1 行修正案> | source: <URL>（b・e 軸は必須）| 要確認（該当時のみ）
 （1 件 1 行厳守・重要度順・最大 12 件。所見の無い軸は書かない）
+
+### migration
+（(e) の対象が渡されたときだけ書く）
+- class: none | swap | remeasure | no-equivalent | superseded（当てはまるものを多い順に）
+- first-step: <この skill を新ツールへ移すとき最初にやること 1 行>
 
 ### notes
 （任意・3 行以内。判定に迷った点だけ）

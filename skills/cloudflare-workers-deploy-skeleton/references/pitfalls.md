@@ -83,15 +83,15 @@ If `database_id` is already wrong in prod, fix locally and re-deploy. Data in th
 
 **Recovery if changed**: There's no recovery other than asking every user to re-register. Document the RP_ID lock-in date in an ADR (`docs/adr/0001-rp-id-lock-in.md`) to avoid future confusion.
 
-## 5. Local Cron testing — `/cdn-cgi/handler/scheduled` (0.1.x has no endpoint at all)
+## 5. Local Cron testing — `/cdn-cgi/local/scheduled` (0.1.x has no endpoint at all)
 
-**Current toolchains** (wrangler 4 / vite-plugin 1.x — verified 2026-08-08) have local Cron testing built in:
+**Current toolchains** (wrangler ≥ 4.117.0 / vite-plugin ≥ 1.49.1 — endpoint name re-checked against the docs 2026-12-26) have local Cron testing built in:
 
 ```bash
-curl "http://localhost:5173/cdn-cgi/handler/scheduled?cron=<expr>"   # vite-plugin :5173 / wrangler dev :8787
+curl "http://localhost:5173/cdn-cgi/local/scheduled?cron=<expr>"   # vite-plugin :5173 / wrangler dev :8787
 ```
 
-`wrangler dev` can also fire the handler interactively with the `s` hotkey. (The old `/__scheduled` path is gone from current docs.)
+`/cdn-cgi/handler/scheduled` is the older name: `wrangler dev` and vite-plugin 1.x still rewrite it, vite-plugin 2.x does not. (The old `/__scheduled` path is gone from current docs.) The `cloudflare-cron-to-discord` skill owns the details.
 
 **Symptom on the legacy 0.1.x baseline**: any local cron-test curl returns 200 but the body is SPA HTML (`<h1>...</h1>`) instead of running the `scheduled` handler; no `[cron] fired at ...` log appears. The 0.1.x dev server implements **no** local Cron endpoint.
 

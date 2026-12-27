@@ -6,8 +6,8 @@ update and cause drift from upstream.
 
 - Upstream: https://github.com/vercel-labs/agent-skills
 - Upstream path: `skills/react-best-practices`
-- Upstream commit: `f8a72b9603728bb92a217a879b7e62e43ad76c81`
-- Vendored on: 2026-06-13
+- Upstream commit: `18e8440f8e9eebe072fe1617bf19af957e942a97`
+- Vendored on: 2026-12-27
 - License: MIT (declared in SKILL.md frontmatter; the upstream repo has no
   top-level LICENSE file)
 

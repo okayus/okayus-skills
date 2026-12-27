@@ -1,6 +1,6 @@
-# node:24 = current Node LTS (Krypton). Must be >= 22: @anthropic-ai/claude-code
-# now requires node >=22, so node:20 triggers an EBADENGINE warning and the
-# in-container Claude Code agent misbehaves. Bump the LTS major as new ones land.
+# node:24 = Node LTS "Krypton" (maintenance since 2026-10; Node 26 is the active LTS
+# and is not yet built with this template). @anthropic-ai/claude-code declares
+# engines.node >=18, so stay on a maintained LTS line and bump the major as new ones land.
 FROM node:24
 
 ARG TZ

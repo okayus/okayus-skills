@@ -5,7 +5,7 @@ license: MIT
 compatibility: Designed for Claude Code and similar agents. Targets Cloudflare Workers with Hono 4 + Drizzle ORM on D1, @simplewebauthn/server + @simplewebauthn/browser ^13 (WebCrypto, no nodejs_compat), hono/jwt + hono/cookie, a React SPA served by the same Worker via @cloudflare/vite-plugin, wrangler 4, pnpm. Assumes the cloudflare-workers-deploy-skeleton baseline. Users need modern browsers with platform authenticators (iOS / Android / desktop passkeys).
 metadata:
   author: okayus
-  version: "0.2.2"
+  version: "0.2.3"
 ---
 
 # Cloudflare Workers Passkey Auth (closed registration, revocable sessions)

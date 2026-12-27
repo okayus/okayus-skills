@@ -40,7 +40,7 @@ Strict-mode TypeScript with the `@cloudflare/vite-plugin` wiring that lets `vite
 ```ts
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import cloudflare from "@cloudflare/vite-plugin";
+import { cloudflare } from "@cloudflare/vite-plugin";
 
 export default defineConfig({
   plugins: [
@@ -65,7 +65,7 @@ export default defineConfig({
 ### Version caveat
 
 - `@cloudflare/vite-plugin@0.1.x` is the baseline matching `wrangler@^3.x`
-- 0.1.x has a known gap: **no local Cron-testing endpoint** (today's `/cdn-cgi/handler/scheduled` arrived with 1.x; on 0.1.x such requests fall back to SPA HTML)
+- 0.1.x has a known gap: **no local Cron-testing endpoint** (a local scheduled endpoint arrived with 1.x — today `/cdn-cgi/local/scheduled`; on 0.1.x such requests fall back to SPA HTML)
 - `1.x` fixes that but requires `wrangler@^4`. Bumping both together is a choice to defer until you actually need local Cron testing (see the `cloudflare-cron-to-discord` skill for fallback techniques)
 
 ## Dev test

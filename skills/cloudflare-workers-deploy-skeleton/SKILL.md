@@ -5,7 +5,7 @@ license: MIT
 compatibility: Designed for Claude Code and similar agents. Targets Cloudflare Workers with Hono + Vite + @cloudflare/vite-plugin + Drizzle (optional) on pnpm workspaces. Requires wrangler CLI and gh CLI.
 metadata:
   author: okayus
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Cloudflare Workers Deploy Skeleton
@@ -29,7 +29,7 @@ Run through the steps in [references/setup-order.md](references/setup-order.md).
 1. `curl https://<project>.<cf-subdomain>.workers.dev/health` returns `{"status":"ok"}` with HTTP 200
 2. `curl https://<project>.<cf-subdomain>.workers.dev/` returns 200 with SPA HTML containing `<h1>...</h1>`
 3. `main` push → GH Actions `deploy.yml` runs D1 migrations → deploys Worker, all green
-4. `wrangler d1 migrations list <db> --remote` shows `0000_init` applied
+4. `wrangler d1 migrations list <db> --remote` prints `No migrations to apply!` (the command lists unapplied files, so an empty list means `0000_init` is applied)
 5. `wrangler.jsonc` has both `assets.run_worker_first: true` and `triggers.crons`
 6. `.dev.vars` is gitignored, `.dev.vars.example` is committed
 7. `database_id` in `wrangler.jsonc` is a real UUID (not a `<placeholder>`)
@@ -78,7 +78,7 @@ Brief summary; full write-ups in [references/pitfalls.md](references/pitfalls.md
 - **"Edit Cloudflare Workers" API token template lacks `D1:Edit`** → `wrangler d1 migrations apply --remote` fails with error 7403 in CI. Add the D1 permission manually when creating the token
 - **`database_id` placeholder** left as `<...>` in `wrangler.jsonc` → deploy fails. Substitute immediately after `wrangler d1 create`, don't defer
 - **`RP_ID` locking rule**: If you'll ever use WebAuthn / passkeys, the RP_ID (hostname) **must be locked on first deploy**. Changing it later invalidates every registered credential. Pin to the production `workers.dev` subdomain or your custom domain from day 1, treat as permanent
-- **Local Cron testing**: current toolchains expose `/cdn-cgi/handler/scheduled?cron=<expr>` on both `wrangler dev` and vite-plugin `1.x` (plus the `s` hotkey in `wrangler dev`). The legacy `0.1.x` baseline has **no** local Cron endpoint at all (requests fall back to SPA HTML) — see pitfall #5 and the `cloudflare-cron-to-discord` skill
+- **Local Cron testing**: current toolchains expose `/cdn-cgi/local/scheduled?cron=<expr>` on `wrangler dev` (≥ 4.117.0) and vite-plugin (≥ 1.49.1). The legacy `0.1.x` baseline has **no** local Cron endpoint at all (requests fall back to SPA HTML) — see pitfall #5 and the `cloudflare-cron-to-discord` skill
 
 ## Scope boundary — what this skill does NOT cover
 
